@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WRESTLING • 1. Liga Live-Center</title>
+  <!-- Tailwind CSS direkt über CDN (kein Build-Step für GitHub Pages nötig!) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Sanfte Scrollbars & Mobile-Optimierung */
+    body {
+      background-color: #0B0D11;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0D11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0B0D11] text-slate-100 font-sans selection:bg-[#E10600] selection:text-white">
+
+  <!-- =========================================================
+       LOGIN / PRIVATER LIGA-CODE GATE (DAMIT NUR FREUNDE REINKOMMEN)
+       ========================================================= -->
+  <div id="access-gate" class="min-h-screen flex items-center justify-center p-4 bg-[#0B0D11]">
+    <div class="w-full max-w-md bg-[#141821] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#E10600] to-[#990400] flex items-center justify-center shadow-lg shadow-red-600/30 border border-red-400/30">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black uppercase italic tracking-tight text-white">
+          WRESTLING <span class="text-xs not-italic bg-[#E10600] px-2 py-0.5 rounded ml-1">PRIVAT</span>
+        </h1>
+        <p class="text-xs text-slate-400">
+          Geschlossene Liga für Freunde. Gib deinen Namen und den geheimen Gruppen-Code ein.
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Dein Name (für die Mitgliederliste)</label>
+          <input
+            type="text"
+            id="login-username"
+            required
+            placeholder="z. B. Max"
+            class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#E10600]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Geheimer Liga-Code</label>
+          <input
+            type="password"
+            id="login-code"
+            required
+            placeholder="Code eingeben..."
+            class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#E10600]"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">Standard-Code: <code class="text-slate-300 font-mono">RINGER2026</code></p>
+        </div>
+
+        <p id="login-error" class="text-xs text-rose-400 font-semibold hidden">
+          Falscher Liga-Code! Frag deinen Host nach dem richtigen Passwort.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full bg-[#E10600] hover:bg-[#c40500] text-white font-extrabold uppercase tracking-wider text-xs py-3.5 rounded-xl shadow-lg shadow-red-600/20 transition"
+        >
+          Liga betreten
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HAUPT-APP (WIRD NACH DEM CODE FREIGESCHALTET)
+       ========================================================= -->
+  <div id="main-app" class="hidden pb-24">
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 bg-[#12161F]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E10600] to-[#990400] flex items-center justify-center shadow-md shadow-red-600/30 border border-red-400/30">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-black tracking-tight uppercase italic text-white leading-none">
+                WRESTLING
+              </h1>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E10600] text-white">
+                1. LIGA
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5" id="header-subtitle">
+              Ringer-Liga • Live-Center
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="live-badge-btn"
+            onclick="switchTab('kampftag')"
+            class="hidden items-center gap-1.5 bg-[#E10600]/15 hover:bg-[#E10600]/25 border border-[#E10600]/40 text-red-400 px-2.5 py-1.5 rounded-full text-xs font-bold transition"
+          >
+            <span class="w-2 h-2 rounded-full bg-[#E10600] animate-ping"></span>
+            <span id="live-count-text">0 LIVE</span>
+          </button>
+
+          <button
+            id="host-mode-toggle"
+            onclick="toggleHostPreview()"
+            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-amber-500/15 border-amber-500/40 text-amber-300"
+          >
+            <span id="host-mode-label">Host aktiv</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-[#E10600] text-white px-4 py-2.5 rounded-xl shadow-2xl text-sm font-semibold">
+      <span id="toast-text">Gespeichert!</span>
+    </div>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-4">
+      <!-- TAB 1: TABELLE -->
+      <section id="tab-tabelle" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#141821] p-4 rounded-2xl border border-slate-800">
+          <div>
+            <h2 class="text-lg font-black uppercase tracking-tight text-white">
+              🏆 Bundesliga-Tabelle
+            </h2>
+            <p class="text-xs text-slate-400">
+              Tippe auf einen Ringer für sein Kampfprofil & Statistiken
+            </p>
+          </div>
+          <div>
+            <select
+              id="table-style-filter"
+              onchange="renderAll()"
+              class="bg-[#0B0D11] border border-slate-700 text-xs font-semibold text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#E10600]"
+            >
+              <option value="Alle">Alle Stilarten</option>
+              <option value="Freistil">Freistil</option>
+              <option value="Griechisch-Römisch">Griechisch-Römisch</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-[#141821] rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#191F2C] text-[11px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <th class="py-3 pl-3 pr-1 w-12 text-center">Pl.</th>
+                  <th class="py-3 px-2">Ringer / Verein</th>
+                  <th class="py-3 px-1.5 text-center">K</th>
+                  <th class="py-3 px-1.5 text-center">S</th>
+                  <th class="py-3 px-1.5 text-center hidden sm:table-cell">U</th>
+                  <th class="py-3 px-1.5 text-center">N</th>
+                  <th class="py-3 px-2 text-center">TP</th>
+                  <th class="py-3 pl-2 pr-3 text-center text-white">Pkt.</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+            </table>
+          </div>
+          <div class="bg-[#11151D] px-4 py-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <div class="flex items-center gap-4">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>
+                Playoff-Plätze (1–4)
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-[#E10600] inline-block"></span>
+                Abstiegszone
+              </span>
+            </div>
+            <div>Sieg = 3 Pkt. • Knappe Niederlage (≤2 TP) = 1 Pkt.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KÄMPFE (AKTUELLE RUNDE) -->
+      <section id="tab-kampftag" class="hidden space-y-4">
+        <div class="bg-[#141821] p-4 rounded-2xl border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-black uppercase tracking-tight text-white">
+                ⚔️ Aktuelle Runde • Kämpfe
+              </h2>
+              <span id="matches-count-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                0 Kämpfe
+              </span>
+            </div>
+            <p id="matches-subtitle" class="text-xs text-slate-400 mt-0.5">
+              Alle Ansetzungen, Live-Stände und Ergebnisse der Runde
+            </p>
+          </div>
+          <button
+            id="quick-add-match-btn"
+            onclick="switchTab('admin')"
+            class="hidden text-xs bg-[#E10600] hover:bg-[#c40500] text-white font-bold px-3 py-2 rounded-xl shrink-0 transition"
+          >
+            + Kampf
+          </button>
+        </div>
+
+        <div id="matches-container" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: RINGER-VERZEICHNIS -->
+      <section id="tab-ringer" class="hidden space-y-4">
+        <div class="bg-[#141821] p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black uppercase tracking-tight text-white">
+              🤼 Kader & Ringer-Profile
+            </h2>
+            <span id="wrestlers-count-label" class="text-xs font-bold text-slate-400">0 Athleten</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="wrestler-search"
+              oninput="renderAll()"
+              placeholder="Nach Name oder Verein suchen..."
+              class="flex-1 bg-[#0B0D11] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E10600]"
+            />
+            <select
+              id="wrestler-style-filter"
+              onchange="renderAll()"
+              class="bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#E10600]"
+            >
+              <option value="Alle">Alle Stilarten</option>
+              <option value="Freistil">Freistil</option>
+              <option value="Griechisch-Römisch">Griechisch-Römisch</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="wrestlers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB 4: HOST / ADMIN-BEREICH -->
+      <section id="tab-admin" class="hidden space-y-5">
+        <div class="bg-gradient-to-r from-[#191F2C] to-[#141821] p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black uppercase tracking-tight text-white">
+              🛡️ Host & Liga-Verwaltung
+            </h2>
+            <p id="admin-header-desc" class="text-xs text-slate-400 mt-0.5">
+              Verwalte Co-Hosts, Ringer und Kampfergebnisse.
+            </p>
+          </div>
+          <button
+            id="admin-preview-btn"
+            onclick="toggleHostPreview()"
+            class="hidden px-3.5 py-2 rounded-xl text-xs font-bold border transition shrink-0 bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200"
+          >
+            Als Zuschauer testen
+          </button>
+        </div>
+
+        <!-- Hinweis für Nicht-Hosts -->
+        <div id="non-host-warning" class="hidden bg-[#141821] border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+          <p class="text-base font-bold text-white">Keine Host-Berechtigung</p>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">
+            Nur der Haupt-Host oder ernannte Co-Hosts können Ringer anlegen, Ergebnisse eintragen oder andere zu Hosts machen.
+          </p>
+        </div>
+
+        <!-- Host-Werkzeuge -->
+        <div id="host-tools-container" class="space-y-5">
+          <!-- 1. CO-HOSTS ERNENNEN -->
+          <div class="bg-[#141821] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="font-black uppercase text-sm sm:text-base text-white">
+                👑 Co-Hosts ernennen & Mitglieder verwalten
+              </h3>
+              <p class="text-xs text-slate-400">
+                Klicke bei einem Freund auf „Zum Host machen“, damit er ebenfalls Ergebnisse eintragen darf.
+              </p>
+            </div>
+
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="new-member-name"
+                placeholder="Freund vorab hinzufügen (Name)..."
+                class="flex-1 bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="button"
+                onclick="addManualMember()"
+                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl transition"
+              >
+                + Mitglied
+              </button>
+            </div>
+
+            <div id="users-list-container" class="divide-y divide-slate-800 border border-slate-800 rounded-xl overflow-hidden bg-[#0E1118]"></div>
+          </div>
+
+          <!-- 2. NEUEN KAMPF ANSETZEN -->
+          <div class="bg-[#141821] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-black uppercase text-sm sm:text-base text-white">
+              ⚔️ Neuen Kampf zur Runde hinzufügen
+            </h3>
+            <form onsubmit="handleAddMatch(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Stilart</label>
+                <select id="match-style" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="Freistil">Freistil</option>
+                  <option value="Griechisch-Römisch">Griechisch-Römisch</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-rose-400 mb-1">Ringer A (Rote Ecke)</label>
+                <select id="match-wrestler-a" required class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-sky-400 mb-1">Ringer B (Blaue Ecke)</label>
+                <select id="match-wrestler-b" required class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full bg-[#E10600] hover:bg-[#c40500] text-white font-extrabold uppercase tracking-wider text-xs py-3 rounded-xl transition">
+                  + Kampf ansetzen
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 3. NEUEN RINGER HINZUFÜGEN -->
+          <div class="bg-[#141821] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-black uppercase text-sm sm:text-base text-white">
+              🤼 Neuen Ringer registrieren
+            </h3>
+            <form onsubmit="handleAddWrestler(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Name des Ringers</label>
+                <input type="text" id="wrestler-name" required placeholder="z. B. Frank Stäbler" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Verein / Team</label>
+                <input type="text" id="wrestler-club" required placeholder="z. B. Red Devils Heilbronn" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Stilart</label>
+                <select id="wrestler-style" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="Freistil">Freistil</option>
+                  <option value="Griechisch-Römisch">Griechisch-Römisch</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold uppercase tracking-wider text-xs py-3 rounded-xl transition">
+                  + Ringer in Tabelle aufnehmen
+                </button>
+              </div>
+            </form>
+
+            <div class="pt-3 border-t border-slate-800">
+              <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Aktueller Kader</h4>
+              <div id="admin-wrestlers-list" class="max-h-52 overflow-y-auto divide-y divide-slate-800/80 border border-slate-800 rounded-xl bg-[#0E1118]"></div>
+            </div>
+          </div>
+
+          <!-- 4. LIGA-DATEN EXPORTIEREN / IMPORTIEREN (FÜR WHATSAPP-TEILEN AUF GITHUB PAGES) -->
+          <div class="bg-[#141821] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-black uppercase text-sm sm:text-base text-white">
+              📲 Liga-Stand mit Freunden synchronisieren (0€-Modus)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Da GitHub Pages kostenlos ohne Server läuft, werden Änderungen im Browser gespeichert. Kopiere den Liga-Code mit einem Klick und schicke ihn in eure WhatsApp-Gruppe, damit alle sofort die aktualisierte Tabelle laden können!
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="exportLeagueState()"
+                class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition"
+              >
+                📋 Liga-Stand kopieren (für WhatsApp)
+              </button>
+              <button
+                type="button"
+                onclick="openImportModal()"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-700 transition"
+              >
+                📥 Liga-Stand von Host einfügen
+              </button>
+              <button
+                type="button"
+                onclick="resetDemoData()"
+                class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-xs px-3 py-2.5 rounded-xl border border-rose-500/30 transition ml-auto"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#12161F]/95 backdrop-blur-md border-t border-slate-800/90">
+      <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+        <button onclick="switchTab('tabelle')" id="nav-tabelle" class="flex flex-col items-center justify-center gap-1 relative text-[#E10600]">
+          <span class="nav-indicator absolute top-0 w-10 h-0.5 bg-[#E10600] rounded-b-full"></span>
+          <span class="text-base">🏆</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide">Tabelle</span>
+        </button>
+        <button onclick="switchTab('kampftag')" id="nav-kampftag" class="flex flex-col items-center justify-center gap-1 relative text-slate-400 hover:text-slate-200">
+          <span class="nav-indicator hidden absolute top-0 w-10 h-0.5 bg-[#E10600] rounded-b-full"></span>
+          <span class="text-base">⚔️</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide">Kämpfe</span>
+        </button>
+        <button onclick="switchTab('ringer')" id="nav-ringer" class="flex flex-col items-center justify-center gap-1 relative text-slate-400 hover:text-slate-200">
+          <span class="nav-indicator hidden absolute top-0 w-10 h-0.5 bg-[#E10600] rounded-b-full"></span>
+          <span class="text-base">🤼</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide">Ringer</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center justify-center gap-1 relative text-slate-400 hover:text-slate-200">
+          <span class="nav-indicator hidden absolute top-0 w-10 h-0.5 bg-[#E10600] rounded-b-full"></span>
+          <span class="text-base">🛡️</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide">Host / Admin</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL: KÄMPFER-PROFIL
+       ========================================================= -->
+  <div id="wrestler-modal" onclick="closeWrestlerModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#141821] border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-[#E10600] to-[#7a0400] p-5 relative">
+        <button onclick="closeWrestlerModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center">✕</button>
+        <div class="flex items-center gap-4">
+          <div id="modal-wrestler-initials" class="w-16 h-16 rounded-2xl bg-[#12161F] border-2 border-white/20 flex items-center justify-center font-black text-2xl text-white"></div>
+          <div>
+            <span id="modal-wrestler-style" class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-black/30 text-white"></span>
+            <h3 id="modal-wrestler-name" class="text-xl sm:text-2xl font-black text-white mt-1 leading-tight"></h3>
+            <p id="modal-wrestler-club" class="text-xs sm:text-sm text-white/90 font-medium"></p>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-[#0B0D11] border border-slate-800 rounded-xl p-2.5">
+            <div id="modal-stat-fights" class="text-lg font-black text-white">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Kämpfe</div>
+          </div>
+          <div class="bg-[#0B0D11] border border-slate-800 rounded-xl p-2.5">
+            <div id="modal-stat-wins" class="text-lg font-black text-emerald-400">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Siege</div>
+          </div>
+          <div class="bg-[#0B0D11] border border-slate-800 rounded-xl p-2.5">
+            <div id="modal-stat-losses" class="text-lg font-black text-rose-400">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Niederl.</div>
+          </div>
+          <div class="bg-[#0B0D11] border border-slate-800 rounded-xl p-2.5">
+            <div id="modal-stat-pts" class="text-lg font-black text-amber-400">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Punkte</div>
+          </div>
+        </div>
+        <div class="bg-[#0E1118] border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-semibold">Technische Punkte (Erzielt : Kassiert)</span>
+          <span id="modal-stat-tp" class="font-mono font-black text-sm text-white">0 : 0</span>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kämpfe in dieser Runde</h4>
+          <div id="modal-wrestler-matches" class="max-h-44 overflow-y-auto space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: KAMPFERGEBNIS BEARBEITEN (NUR HOST)
+       ========================================================= -->
+  <div id="edit-match-modal" onclick="closeEditMatchModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onclick="event.stopPropagation()" onsubmit="saveEditedMatch(event)" class="bg-[#141821] border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-black uppercase text-base text-white">Kampfergebnis eintragen</h3>
+        <button type="button" onclick="closeEditMatchModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input type="hidden" id="edit-match-id" />
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-[#0B0D11] border border-rose-500/30 rounded-2xl p-3">
+          <span class="text-[10px] font-extrabold uppercase text-rose-400">Rote Ecke</span>
+          <p id="edit-match-name-a" class="font-bold text-sm text-white truncate mt-0.5"></p>
+          <input type="number" id="edit-match-score-a" min="0" max="50" class="mt-2 w-20 text-center bg-[#141821] border border-slate-700 rounded-xl py-2 text-2xl font-black text-white" />
+        </div>
+        <div class="bg-[#0B0D11] border border-sky-500/30 rounded-2xl p-3">
+          <span class="text-[10px] font-extrabold uppercase text-sky-400">Blaue Ecke</span>
+          <p id="edit-match-name-b" class="font-bold text-sm text-white truncate mt-0.5"></p>
+          <input type="number" id="edit-match-score-b" min="0" max="50" class="mt-2 w-20 text-center bg-[#141821] border border-slate-700 rounded-xl py-2 text-2xl font-black text-white" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Status</label>
+        <select id="edit-match-status" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          <option value="SCHEDULED">Geplant</option>
+          <option value="LIVE">LIVE</option>
+          <option value="FINISHED">Beendet (Tabelle aktualisieren)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Art des Sieges</label>
+        <select id="edit-match-wintype" class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          <option value="Punktsieg (PS)">Punktsieg (PS)</option>
+          <option value="Technische Überlegenheit (TÜ)">Technische Überlegenheit (TÜ)</option>
+          <option value="Schultersieg (SS)">Schultersieg (SS)</option>
+          <option value="Aufgabesieg (AS)">Aufgabesieg (AS)</option>
+          <option value="Disqualifikation (DQ)">Disqualifikation (DQ)</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full bg-[#E10600] hover:bg-[#c40500] text-white font-extrabold uppercase tracking-wider text-xs py-3 rounded-xl transition">
+        Speichern & Tabelle aktualisieren
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL: LIGA-STAND IMPORTIEREN
+       ========================================================= -->
+  <div id="import-modal" onclick="closeImportModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#141821] border border-slate-700 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-black uppercase text-base text-white">Liga-Stand einfügen</h3>
+        <button type="button" onclick="closeImportModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Füge hier den Code ein, den dein Host in WhatsApp geschickt hat:</p>
+      <textarea id="import-textarea" rows="4" placeholder="Code hier einfügen..." class="w-full bg-[#0B0D11] border border-slate-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
+      <button onclick="importLeagueState()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold uppercase tracking-wider text-xs py-3 rounded-xl transition">
+        Daten übernehmen
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // KONFIGURATION: GEHEIMER ZUGANGSCODE FÜR DEINE FREUNDE
+    // =========================================================
+    const SECRET_LEAGUE_CODE = "RINGER2026";
+    const STORAGE_KEY = "wrestling_bundesliga_v1";
+
+    // Startdaten
+    const DEFAULT_STATE = {
+      wrestlers: [
+        { id: "w1", name: "Beka Lomtadze", club: "ASV Mainz 88", style: "Freistil" },
+        { id: "w2", name: "Viktor Lyzen", club: "SV Wacker Burghausen", style: "Freistil" },
+        { id: "w3", name: "Vasyl Mykhailov", club: "KSV Köllerbach", style: "Freistil" },
+        { id: "w4", name: "Ahmed Dudarov", club: "Red Devils Heilbronn", style: "Freistil" },
+        { id: "w5", name: "Roland Schwarz", club: "SC Kleinostheim", style: "Griechisch-Römisch" },
+        { id: "w6", name: "Pascal Eisele", club: "ASV Mainz 88", style: "Griechisch-Römisch" },
+        { id: "w7", name: "Idris Ibaev", club: "SV Wacker Burghausen", style: "Griechisch-Römisch" },
+        { id: "w8", name: "Etienne Kinsinger", club: "KSV Köllerbach", style: "Griechisch-Römisch" }
+      ],
+      matches: [
+        { id: "m1", wrestlerAId: "w1", wrestlerBId: "w2", style: "Freistil", status: "FINISHED", scoreA: 9, scoreB: 4, winType: "Punktsieg (PS)" },
+        { id: "m2", wrestlerAId: "w3", wrestlerBId: "w4", style: "Freistil", status: "FINISHED", scoreA: 11, scoreB: 0, winType: "Technische Überlegenheit (TÜ)" },
+        { id: "m3", wrestlerAId: "w5", wrestlerBId: "w6", style: "Griechisch-Römisch", status: "FINISHED", scoreA: 5, scoreB: 6, winType: "Punktsieg (PS)" },
+        { id: "m4", wrestlerAId: "w7", wrestlerBId: "w8", style: "Griechisch-Römisch", status: "LIVE", scoreA: 7, scoreB: 3, winType: "Läuft..." },
+        { id: "m5", wrestlerAId: "w1", wrestlerBId: "w3", style: "Freistil", status: "SCHEDULED", scoreA: 0, scoreB: 0, winType: "" }
+      ],
+      users: []
+    };
+
+    let appState = loadState();
+    let currentUserName = sessionStorage.getItem("wrestling_user") || "";
+    let hostPreviewMode = true;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    // Login-Logik
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("login-username").value.trim();
+      const codeInput = document.getElementById("login-code").value.trim();
+      const errEl = document.getElementById("login-error");
+
+      if (codeInput !== SECRET_LEAGUE_CODE) {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      currentUserName = nameInput;
+      sessionStorage.setItem("wrestling_user", currentUserName);
+
+      // Nutzer registrieren (Erster Nutzer wird automatisch Haupt-Host!)
+      let existingUser = appState.users.find(u => u.name.toLowerCase() === currentUserName.toLowerCase());
+      if (!existingUser) {
+        const isFirst = appState.users.length === 0;
+        appState.users.push({
+          id: "u_" + Date.now(),
+          name: currentUserName,
+          isHost: isFirst,
+          isFounder: isFirst
+        });
+        saveState();
+      }
+      unlockApp();
+    });
+
+    if (currentUserName) {
+      unlockApp();
+    }
+
+    function unlockApp() {
+      document.getElementById("access-gate").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      renderAll();
+    }
+
+    function getCurrentUserObj() {
+      return appState.users.find(u => u.name.toLowerCase() === currentUserName.toLowerCase()) || { name: currentUserName, isHost: false };
+    }
+
+    function isEffectiveHost() {
+      return getCurrentUserObj().isHost && hostPreviewMode;
+    }
+
+    function toggleHostPreview() {
+      hostPreviewMode = !hostPreviewMode;
+      renderAll();
+    }
+
+    // Navigation
+    function switchTab(tabName) {
+      ["tabelle", "kampftag", "ringer", "admin"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        const navBtn = document.getElementById("nav-" + t);
+        const indicator = navBtn.querySelector(".nav-indicator");
+        if (t === tabName) {
+          navBtn.classList.add("text-[#E10600]");
+          navBtn.classList.remove("text-slate-400");
+          indicator.classList.remove("hidden");
+        } else {
+          navBtn.classList.remove("text-[#E10600]");
+          navBtn.classList.add("text-slate-400");
+          indicator.classList.add("hidden");
+        }
+      });
+    }
+
+    // Tabellen-Berechnung
+    function computeStandings() {
+      const map = {};
+      appState.wrestlers.forEach(w => {
+        map[w.id] = {
+          ...w,
+          fights: 0,
+          wins: 0,
+          draws: 0,
+          losses: 0,
+          tpFor: 0,
+          tpAgainst: 0,
+          points: 0
+        };
+      });
+
+      appState.matches.forEach(m => {
+        if (m.status !== "FINISHED") return;
+        const a = map[m.wrestlerAId];
+        const b = map[m.wrestlerBId];
+        if (!a || !b) return;
+
+        const sA = Number(m.scoreA) || 0;
+        const sB = Number(m.scoreB) || 0;
+
+        a.fights++;
+        b.fights++;
+        a.tpFor += sA;
+        a.tpAgainst += sB;
+        b.tpFor += sB;
+        b.tpAgainst += sA;
+
+        if (sA > sB) {
+          a.wins++;
+          b.losses++;
+          a.points += 3;
+          if (sA - sB <= 2 && sB > 0) b.points += 1;
+        } else if (sB > sA) {
+          b.wins++;
+          a.losses++;
+          b.points += 3;
+          if (sB - sA <= 2 && sA > 0) a.points += 1;
+        } else {
+          a.draws++;
+          b.draws++;
+          a.points += 1;
+          b.points += 1;
+        }
+      });
+
+      return Object.values(map).sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        const diffA = a.tpFor - a.tpAgainst;
+        const diffB = b.tpFor - b.tpAgainst;
+        if (diffB !== diffA) return diffB - diffA;
+        if (b.tpFor !== a.tpFor) return b.tpFor - a.tpFor;
+        return b.wins - a.wins;
+      });
+    }
+
+    function renderAll() {
+      const me = getCurrentUserObj();
+      const hostActive = isEffectiveHost();
+
+      // Header Status
+      document.getElementById("header-subtitle").textContent = `Angemeldet: ${me.name} ${me.isHost ? "(Host)" : "(Zuschauer)"}`;
+      const hostToggleBtn = document.getElementById("host-mode-toggle");
+      if (me.isHost) {
+        hostToggleBtn.classList.remove("hidden");
+        hostToggleBtn.classList.add("flex");
+        document.getElementById("host-mode-label").textContent = hostActive ? "Host aktiv" : "Zuschauer-Test";
+      } else {
+        hostToggleBtn.classList.add("hidden");
+      }
+
+      const liveCount = appState.matches.filter(m => m.status === "LIVE").length;
+      const liveBtn = document.getElementById("live-badge-btn");
+      if (liveCount > 0) {
+        liveBtn.classList.remove("hidden");
+        liveBtn.classList.add("flex");
+        document.getElementById("live-count-text").textContent = `${liveCount} LIVE`;
+      } else {
+        liveBtn.classList.add("hidden");
+      }
+
+      const standings = computeStandings();
+
+      // 1. Tabelle rendern
+      const styleFilter = document.getElementById("table-style-filter").value;
+      const filteredStandings = standings.filter(w => styleFilter === "Alle" || w.style === styleFilter);
+      const tbody = document.getElementById("standings-tbody");
+      tbody.innerHTML = filteredStandings.map((f, idx) => {
+        const rank = idx + 1;
+        let barColor = "bg-transparent";
+        if (rank <= 4) barColor = "bg-emerald-500";
+        else if (rank >= filteredStandings.length - 1 && filteredStandings.length > 5) barColor = "bg-[#E10600]";
+
+        return `
+          <tr onclick="openWrestlerModal('${f.id}')" class="hover:bg-[#1B212E] cursor-pointer transition">
+            <td class="py-3 pl-3 pr-1 relative text-center font-black">
+              <span class="absolute left-0 top-1 bottom-1 w-1 rounded-r ${barColor}"></span>
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs ${rank === 1 ? "bg-amber-500/20 text-amber-400 border border-amber-500/40" : rank <= 4 ? "text-emerald-400" : "text-slate-300"}">${rank}</span>
+            </td>
+            <td class="py-3 px-2">
+              <div class="font-bold text-white">${f.name} ${rank === 1 ? "🏆" : ""}</div>
+              <div class="text-[11px] text-slate-400">${f.club} • <span class="px-1 rounded bg-slate-800 text-slate-300">${f.style === "Griechisch-Römisch" ? "GR" : "FS"}</span></div>
+            </td>
+            <td class="py-3 px-1.5 text-center font-semibold text-slate-300">${f.fights}</td>
+            <td class="py-3 px-1.5 text-center font-semibold text-emerald-400">${f.wins}</td>
+            <td class="py-3 px-1.5 text-center text-slate-400 hidden sm:table-cell">${f.draws}</td>
+            <td class="py-3 px-1.5 text-center text-rose-400">${f.losses}</td>
+            <td class="py-3 px-2 text-center font-mono text-xs text-slate-300">${f.tpFor}:${f.tpAgainst}</td>
+            <td class="py-3 pl-2 pr-3 text-center">
+              <span class="inline-block min-w-[2rem] px-2 py-0.5 rounded-md bg-[#0B0D11] border border-slate-700 font-black text-white">${f.points}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // 2. Kämpfe rendern
+      document.getElementById("matches-count-badge").textContent = `${appState.matches.length} Kämpfe`;
+      document.getElementById("quick-add-match-btn").classList.toggle("hidden", !hostActive);
+      const matchesContainer = document.getElementById("matches-container");
+      matchesContainer.innerHTML = appState.matches.map(m => {
+        const wA = appState.wrestlers.find(w => w.id === m.wrestlerAId) || { name: "Unbekannt", club: "-" };
+        const wB = appState.wrestlers.find(w => w.id === m.wrestlerBId) || { name: "Unbekannt", club: "-" };
+        const isLive = m.status === "LIVE";
+        const isFin = m.status === "FINISHED";
+        const aWon = isFin && Number(m.scoreA) > Number(m.scoreB);
+        const bWon = isFin && Number(m.scoreB) > Number(m.scoreA);
+
+        return `
+          <div class="bg-[#141821] rounded-2xl border ${isLive ? "border-[#E10600]/70" : "border-slate-800"} overflow-hidden">
+            <div class="bg-[#191F2C] px-4 py-2 flex items-center justify-between border-b border-slate-800/80 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-bold">${m.style}</span>
+              ${isLive ? '<span class="bg-[#E10600] text-white font-black px-2 py-0.5 rounded text-[10px]">LIVE</span>' : isFin ? '<span class="bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded text-[10px]">BEENDET</span>' : '<span class="bg-blue-500/15 text-blue-400 font-bold px-2 py-0.5 rounded text-[10px]">GEPLANT</span>'}
+            </div>
+            <div class="p-4 flex items-center justify-between gap-2">
+              <div onclick="openWrestlerModal('${wA.id}')" class="flex-1 cursor-pointer">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#E10600]"></span>
+                  <p class="font-extrabold text-sm sm:text-base ${aWon ? "text-white" : isFin ? "text-slate-400" : "text-white"}">${wA.name}</p>
+                </div>
+                <p class="text-xs text-slate-400 pl-4">${wA.club}</p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-[#0B0D11] border border-slate-800 text-center min-w-[90px]">
+                ${m.status === "SCHEDULED" ? '<span class="text-xs font-black text-slate-400">VS</span>' : `<div class="font-black text-xl"><span class="${aWon ? "text-emerald-400" : "text-white"}">${m.scoreA}</span> : <span class="${bWon ? "text-emerald-400" : "text-white"}">${m.scoreB}</span></div>`}
+              </div>
+              <div onclick="openWrestlerModal('${wB.id}')" class="flex-1 text-right cursor-pointer">
+                <div class="flex items-center justify-end gap-1.5">
+                  <p class="font-extrabold text-sm sm:text-base ${bWon ? "text-white" : isFin ? "text-slate-400" : "text-white"}">${wB.name}</p>
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                </div>
+                <p class="text-xs text-slate-400 pr-4">${wB.club}</p>
+              </div>
+            </div>
+            ${(m.winType || hostActive) ? `
+              <div class="px-4 py-2 bg-[#10141C] border-t border-slate-800/60 flex items-center justify-between text-xs">
+                <span class="text-slate-400">${m.winType ? "Wertung: " + m.winType : "Offen"}</span>
+                ${hostActive ? `<button onclick="openEditMatchModal('${m.id}')" class="text-amber-400 hover:text-amber-300 font-bold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">Ergebnis bearbeiten</button>` : ""}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // 3. Ringer-Kader rendern
+      const searchQ = document.getElementById("wrestler-search").value.toLowerCase();
+      const wStyleF = document.getElementById("wrestler-style-filter").value;
+      const dirWrestlers = standings.filter(w =>
+        (w.name.toLowerCase().includes(searchQ) || w.club.toLowerCase().includes(searchQ)) &&
+        (wStyleF === "Alle" || w.style === wStyleF)
+      );
+      document.getElementById("wrestlers-count-label").textContent = `${dirWrestlers.length} Athleten`;
+      document.getElementById("wrestlers-grid").innerHTML = dirWrestlers.map(f => {
+        const winRate = f.fights > 0 ? Math.round((f.wins / f.fights) * 100) : 0;
+        const initials = f.name.split(" ").map(x => x[0]).join("").slice(0, 2);
+        return `
+          <div onclick="openWrestlerModal('${f.id}')" class="bg-[#141821] hover:bg-[#191F2C] border border-slate-800 rounded-2xl p-4 cursor-pointer transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center font-black text-white">${initials}</div>
+              <div>
+                <h3 class="font-extrabold text-white">${f.name}</h3>
+                <p class="text-xs text-slate-400">${f.club}</p>
+                <span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-[#E10600]/15 text-rose-400">${f.style}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-black text-white">${f.wins}S - ${f.losses}N</div>
+              <div class="text-[11px] text-emerald-400 font-semibold">${winRate}% Quote</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 4. Admin-Bereich rendern
+      document.getElementById("admin-preview-btn").classList.toggle("hidden", !me.isHost);
+      document.getElementById("admin-preview-btn").textContent = hostActive ? "Als Zuschauer testen" : "Host-Modus aktivieren";
+      document.getElementById("non-host-warning").classList.toggle("hidden", hostActive);
+      document.getElementById("host-tools-container").classList.toggle("hidden", !hostActive);
+
+      if (hostActive) {
+        // Nutzerliste (Co-Hosts)
+        document.getElementById("users-list-container").innerHTML = appState.users.map(u => `
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div>
+              <span class="font-bold text-sm text-white">${u.name}</span>
+              ${u.isHost ? '<span class="ml-2 text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-extrabold uppercase">Host</span>' : '<span class="ml-2 text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">Zuschauer</span>'}
+            </div>
+            <button
+              onclick="toggleUserHost('${u.id}')"
+              ${u.isFounder ? "disabled" : ""}
+              class="px-3 py-1.5 rounded-lg text-xs font-bold ${u.isFounder ? "bg-slate-800/50 text-slate-500 cursor-not-allowed" : u.isHost ? "bg-rose-500/15 text-rose-400 border border-rose-500/30" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"}"
+            >
+              ${u.isFounder ? "Haupt-Host" : u.isHost ? "Host entziehen" : "Zum Host machen"}
+            </button>
+          </div>
+        `).join("");
+
+        // Dropdowns für Kämpfe
+        const optionsHtml = '<option value="">-- Ringer wählen --</option>' + appState.wrestlers.map(w => `<option value="${w.id}">${w.name} (${w.club})</option>`).join("");
+        document.getElementById("match-wrestler-a").innerHTML = optionsHtml;
+        document.getElementById("match-wrestler-b").innerHTML = optionsHtml;
+
+        // Kader-Liste zum Löschen
+        document.getElementById("admin-wrestlers-list").innerHTML = appState.wrestlers.map(w => `
+          <div class="px-3 py-2 flex items-center justify-between text-xs">
+            <div><span class="font-bold text-white">${w.name}</span> <span class="text-slate-400">(${w.club})</span></div>
+            <button onclick="deleteWrestler('${w.id}')" class="text-rose-400 hover:underline font-bold">Löschen</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    // Host-Funktionen
+    function addManualMember() {
+      const inp = document.getElementById("new-member-name");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (appState.users.some(u => u.name.toLowerCase() === name.toLowerCase())) {
+        showToast("Dieses Mitglied existiert bereits.");
+        return;
+      }
+      appState.users.push({ id: "u_" + Date.now(), name, isHost: false, isFounder: false });
+      inp.value = "";
+      saveState();
+      renderAll();
+      showToast(`${name} zur Liga hinzugefügt!`);
+    }
+
+    function toggleUserHost(userId) {
+      const target = appState.users.find(u => u.id === userId);
+      if (!target || target.isFounder) return;
+      target.isHost = !target.isHost;
+      saveState();
+      renderAll();
+      showToast(target.isHost ? `${target.name} ist jetzt Co-Host!` : `${target.name} ist kein Host mehr.`);
+    }
+
+    function handleAddWrestler(e) {
+      e.preventDefault();
+      const name = document.getElementById("wrestler-name").value.trim();
+      const club = document.getElementById("wrestler-club").value.trim();
+      const style = document.getElementById("wrestler-style").value;
+      if (!name || !club) return;
+      appState.wrestlers.push({ id: "w_" + Date.now(), name, club, style });
+      document.getElementById("wrestler-name").value = "";
+      document.getElementById("wrestler-club").value = "";
+      saveState();
+      renderAll();
+      showToast(`${name} aufgenommen!`);
+    }
+
+    function deleteWrestler(id) {
+      appState.wrestlers = appState.wrestlers.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+      showToast("Ringer entfernt.");
+    }
+
+    function handleAddMatch(e) {
+      e.preventDefault();
+      const style = document.getElementById("match-style").value;
+      const wA = document.getElementById("match-wrestler-a").value;
+      const wB = document.getElementById("match-wrestler-b").value;
+      if (!wA || !wB || wA === wB) {
+        showToast("Bitte zwei verschiedene Ringer auswählen!");
+        return;
+      }
+      appState.matches.push({
+        id: "m_" + Date.now(),
+        wrestlerAId: wA,
+        wrestlerBId: wB,
+        style,
+        status: "SCHEDULED",
+        scoreA: 0,
+        scoreB: 0,
+        winType: ""
+      });
+      saveState();
+      renderAll();
+      showToast("Neuer Kampf angesetzt!");
+    }
+
+    // Modals
+    function openWrestlerModal(wrestlerId) {
+      const standings = computeStandings();
+      const f = standings.find(x => x.id === wrestlerId);
+      if (!f) return;
+
+      document.getElementById("modal-wrestler-initials").textContent = f.name.split(" ").map(x => x[0]).join("").slice(0, 2);
+      document.getElementById("modal-wrestler-style").textContent = f.style;
+      document.getElementById("modal-wrestler-name").textContent = f.name;
+      document.getElementById("modal-wrestler-club").textContent = f.club;
+      document.getElementById("modal-stat-fights").textContent = f.fights;
+      document.getElementById("modal-stat-wins").textContent = f.wins;
+      document.getElementById("modal-stat-losses").textContent = f.losses;
+      document.getElementById("modal-stat-pts").textContent = f.points;
+      document.getElementById("modal-stat-tp").textContent = `${f.tpFor} : ${f.tpAgainst}`;
+
+      const myMatches = appState.matches.filter(m => m.wrestlerAId === f.id || m.wrestlerBId === f.id);
+      document.getElementById("modal-wrestler-matches").innerHTML = myMatches.length === 0
+        ? '<p class="text-xs text-slate-500">Noch keine Kämpfe eingetragen.</p>'
+        : myMatches.map(m => {
+            const isA = m.wrestlerAId === f.id;
+            const opp = appState.wrestlers.find(x => x.id === (isA ? m.wrestlerBId : m.wrestlerAId)) || { name: "?" };
+            const myS = isA ? m.scoreA : m.scoreB;
+            const oppS = isA ? m.scoreB : m.scoreA;
+            return `
+              <div class="bg-[#0E1118] border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                <span>vs. <strong class="text-white">${opp.name}</strong></span>
+                <span class="font-mono font-bold">${m.status === "SCHEDULED" ? "Geplant" : myS + " : " + oppS}</span>
+              </div>
+            `;
+          }).join("");
+
+      document.getElementById("wrestler-modal").classList.remove("hidden");
+    }
+
+    function closeWrestlerModal() {
+      document.getElementById("wrestler-modal").classList.add("hidden");
+    }
+
+    function openEditMatchModal(matchId) {
+      const m = appState.matches.find(x => x.id === matchId);
+      if (!m) return;
+      const wA = appState.wrestlers.find(w => w.id === m.wrestlerAId) || { name: "Ringer A" };
+      const wB = appState.wrestlers.find(w => w.id === m.wrestlerBId) || { name: "Ringer B" };
+
+      document.getElementById("edit-match-id").value = m.id;
+      document.getElementById("edit-match-name-a").textContent = wA.name;
+      document.getElementById("edit-match-name-b").textContent = wB.name;
+      document.getElementById("edit-match-score-a").value = m.scoreA;
+      document.getElementById("edit-match-score-b").value = m.scoreB;
+      document.getElementById("edit-match-status").value = m.status;
+      document.getElementById("edit-match-wintype").value = m.winType || "Punktsieg (PS)";
+      document.getElementById("edit-match-modal").classList.remove("hidden");
+    }
+
+    function closeEditMatchModal() {
+      document.getElementById("edit-match-modal").classList.add("hidden");
+    }
+
+    function saveEditedMatch(e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-match-id").value;
+      const m = appState.matches.find(x => x.id === id);
+      if (!m) return;
+
+      m.scoreA = Number(document.getElementById("edit-match-score-a").value) || 0;
+      m.scoreB = Number(document.getElementById("edit-match-score-b").value) || 0;
+      m.status = document.getElementById("edit-match-status").value;
+      m.winType = m.status === "FINISHED" ? document.getElementById("edit-match-wintype").value : m.status === "LIVE" ? "Läuft..." : "";
+
+      saveState();
+      closeEditMatchModal();
+      renderAll();
+      showToast("Ergebnis gespeichert & Tabelle aktualisiert!");
+    }
+
+    // Export / Import für WhatsApp-Teilen
+    function exportLeagueState() {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(appState))));
+      navigator.clipboard.writeText(encoded).then(() => {
+        showToast("Liga-Code kopiert! Jetzt in WhatsApp einfügen.");
+      }).catch(() => {
+        prompt("Kopiere diesen Code für deine Freunde:", encoded);
+      });
+    }
+
+    function openImportModal() {
+      document.getElementById("import-modal").classList.remove("hidden");
+    }
+
+    function closeImportModal() {
+      document.getElementById("import-modal").classList.add("hidden");
+    }
+
+    function importLeagueState() {
+      try {
+        const raw = document.getElementById("import-textarea").value.trim();
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (decoded && decoded.wrestlers && decoded.matches) {
+          appState = decoded;
+          saveState();
+          closeImportModal();
+          renderAll();
+          showToast("Aktueller Liga-Stand geladen!");
+        }
+      } catch (e) {
+        showToast("Ungültiger Code!");
+      }
+    }
+
+    function resetDemoData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast("Auf Startdaten zurückgesetzt.");
+    }
+  </script>
+</body>
+</html>
